@@ -1,4 +1,5 @@
 import '../economy/pricing.dart';
+import '../economy/season.dart';
 import '../weather/weather_provider.dart';
 import 'crop.dart';
 import 'crop_family.dart';
@@ -74,11 +75,28 @@ class Farm {
   int? _actionsRemaining;
   int? get actionsRemaining => _actionsRemaining;
 
+  /// If `true`, the season calendar is shifted six months so summer
+  /// lines up with the December-February window typical of southern
+  /// hemisphere countries (Paraguay, Argentina, southern Brazil,
+  /// Australia). Defaults to `false` for backwards compatibility.
+  /// See `seasonForTurn` in `economy/season.dart` for the underlying
+  /// rule.
+  final bool southernHemisphere;
+
+  /// Growth quality multiplier applied per turn when the planted crop
+  /// has a non-empty `preferredSeasons` and the current season is not
+  /// in that set. Default `0.6` (40% slower growth and quality
+  /// accumulation). Set to `1.0` to disable the penalty while keeping
+  /// the `plantedOffSeason` event for warnings only.
+  final double offSeasonGrowthFactor;
+
   Farm({
     required this.fields,
     required this.weather,
     EconomyProvider? economy,
     this.actionsPerTurn,
+    this.southernHemisphere = false,
+    this.offSeasonGrowthFactor = 0.6,
   }) : economy = economy ?? const LinearQualityPricing() {
     for (final f in fields) {
       _lastFertilityBand[f.id] = _bandOf(f.fertility);
@@ -100,6 +118,12 @@ class Farm {
     _actionsRemaining = remaining - 1;
   }
 
+  /// Resolved season for the current turn, taking
+  /// `southernHemisphere` into account. Pure derived value — callers
+  /// may read it freely each frame.
+  Season get currentSeason =>
+      seasonForTurn(_turn, southernHemisphere: southernHemisphere);
+
   /// Look up a field by id. Throws `StateError` if no such field
   /// exists — consumers expected to know which ids are present.
   Field field(String id) {
@@ -119,6 +143,22 @@ class Farm {
     _consumeAction();
     final f = field(fieldId);
     f.plant(crop);
+    // Off-season warning: emitted only when the crop opted in to
+    // season classification (non-empty preferredSeasons) and the
+    // current season is not in that set. Hosts decide how to surface
+    // it (toast, banner, or ignore for tutorials).
+    if (crop.preferredSeasons.isNotEmpty && !crop.isInSeason(currentSeason)) {
+      _events.add(FarmEvent(
+        kind: FarmEventKind.plantedOffSeason,
+        fieldId: fieldId,
+        crop: crop,
+        family: crop.family,
+        metadata: {
+          'season': currentSeason,
+          'preferredSeasons': crop.preferredSeasons.toList(),
+        },
+      ));
+    }
     final streak = f.consecutiveSameFamily;
     if (streak == 1) {
       _events.add(FarmEvent(
@@ -172,8 +212,21 @@ class Farm {
     // se queda en null y `_consumeAction` no chequea nada.
     _actionsRemaining = actionsPerTurn;
     final w = weather.sample(turn: _turn);
+    final season = currentSeason;
     for (final f in fields) {
-      f.advance(weatherFactor: w.growthFactor, pestRisk: w.pestRisk);
+      // Off-season growth penalty applies only when the planted crop
+      // declares preferred seasons and the current one is not in the
+      // set. Empty (default) and matching seasons get the neutral
+      // factor 1.0, preserving the pre-0.8 behaviour exactly.
+      final c = f.crop;
+      final seasonFactor = (c != null && !c.isInSeason(season))
+          ? offSeasonGrowthFactor
+          : 1.0;
+      f.advance(
+        weatherFactor: w.growthFactor,
+        pestRisk: w.pestRisk,
+        seasonFactor: seasonFactor,
+      );
       _checkFertilityBand(f);
       _checkPestBand(f);
     }

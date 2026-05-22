@@ -1,3 +1,4 @@
+import '../economy/season.dart';
 import 'crop_family.dart';
 import 'soil.dart';
 
@@ -70,6 +71,23 @@ class Crop {
   ///   that attract aphids): `0.7 - 0.9`.
   final double pestSusceptibility;
 
+  /// Seasons in which the crop grows at full speed and quality. An
+  /// empty set (default) means season-agnostic: the crop behaves the
+  /// same all year, preserving the pre-0.8 behaviour for hosts that
+  /// do not classify their crops by season.
+  ///
+  /// When the set is non-empty, planting or growing in a season that
+  /// is *not* in the set incurs an off-season growth penalty
+  /// (`Farm.offSeasonGrowthFactor`, default `0.6`) and the planting
+  /// emits a `plantedOffSeason` event so the host can warn the user.
+  ///
+  /// Tuning advice:
+  /// - Heat-loving crops (tomato, peppers): `{summer}`.
+  /// - Cool-season greens (lettuce, spinach): `{spring, autumn}`.
+  /// - Cold-tolerant roots (turnips, parsnips): `{autumn, winter}`.
+  /// - Cover crops and other generalists: leave empty.
+  final Set<Season> preferredSeasons;
+
   const Crop({
     required this.id,
     required this.displayName,
@@ -80,7 +98,16 @@ class Crop {
     this.nutrientDemand = 0.1,
     this.fixesNitrogen = false,
     this.pestSusceptibility = 0.5,
+    this.preferredSeasons = const {},
   });
+
+  /// True when the crop grows at full speed during [season]. Crops
+  /// with an empty `preferredSeasons` are considered in-season every
+  /// month of the year (backwards-compatible default).
+  bool isInSeason(Season season) {
+    if (preferredSeasons.isEmpty) return true;
+    return preferredSeasons.contains(season);
+  }
 
   /// Wheat-like archetype. Fast cycle, hardy, low margin.
   static const Crop wheat = Crop(

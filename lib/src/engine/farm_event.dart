@@ -48,6 +48,14 @@ enum FarmEventKind {
   /// Pest pressure returned below 0.1 after treatment / harvest /
   /// fallow decay. Lets the host reassure the player.
   pestCleared,
+
+  /// A crop with `preferredSeasons` declared was planted in a season
+  /// that does not match. The planting still goes through (the engine
+  /// never refuses player input) but growth will be slower under the
+  /// `Farm.offSeasonGrowthFactor` penalty. Metadata carries the
+  /// `season` (current `Season` value) so the host can render a
+  /// localised warning.
+  plantedOffSeason,
 }
 
 /// A single event emitted by the engine. Immutable record-style.

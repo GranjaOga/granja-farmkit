@@ -10,6 +10,40 @@ The first stable API will be tagged as `1.0.0`.
 
 ## [Unreleased]
 
+## [0.8.0-beta.1] — 2026-05-22
+
+### Added
+- **Crop season awareness**. `Crop.preferredSeasons` lets hosts declare
+  the seasons in which a crop grows at full speed. Empty set (default)
+  means season-agnostic, preserving the pre-0.8 behaviour. Crops
+  planted in a non-preferred season still grow but accumulate quality
+  more slowly under the new `Farm.offSeasonGrowthFactor` knob
+  (default `0.6` = 40% slower).
+- **`Farm.currentSeason`** getter and **`Farm.southernHemisphere`**
+  constructor flag. The flag shifts the seasonal calendar by 26 weeks
+  so summer aligns with the December-February window typical of
+  southern hemisphere agriculture.
+- **`FarmEventKind.plantedOffSeason`** event, emitted on `plant()`
+  when the crop's `preferredSeasons` is non-empty and the current
+  season is not in the set. Metadata carries the current `season`
+  and the crop's preferred list, so the host can surface a warning.
+- **`Crop.isInSeason(Season)`** helper. Returns `true` for empty
+  preferred sets (matches every season) and otherwise tests set
+  membership.
+- New `seasonFactor` argument on `Field.advance` (default `1.0`),
+  applied as a multiplicative factor on the per-turn quality
+  contribution. `Farm.advanceTurn` wires this from each field's
+  crop and the current season.
+- 11 new tests in `test/season_awareness_test.dart` covering season
+  resolution (both hemispheres), event emission, growth penalty,
+  penalty disable knob, and that empty `preferredSeasons` keeps the
+  old behaviour intact. Suite total: 91 tests, all green.
+
+### Compatibility
+- Fully backwards compatible. Hosts that do not set `preferredSeasons`
+  on any crop see no behavioural change; the `Farm.advanceTurn` loop
+  uses `seasonFactor = 1.0` for those crops and no event is emitted.
+
 ## [0.7.0-beta.2] — 2026-05-13
 
 ### Changed

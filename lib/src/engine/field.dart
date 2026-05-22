@@ -161,6 +161,10 @@ class Field {
   /// `pestRisk` (default 0) is the weekly pest probability from
   /// `WeeklyWeather.pestRisk` — fields with susceptible crops planted
   /// accumulate `pestPressure` proportional to it.
+  /// `seasonFactor` (default `1.0`) lets the caller dampen growth when
+  /// the planted crop is out of its preferred season (see
+  /// `Crop.preferredSeasons`). Values below `1.0` slow accumulated
+  /// quality without preventing growth.
   ///
   /// The accumulated quality is the average weather factor across the
   /// growing stage, weighted by the soil multiplier, the field's
@@ -168,7 +172,11 @@ class Field {
   /// so an infested field still grows but yields lower quality.
   /// An empty field "rests" — it slowly recovers fertility per fallow
   /// turn and the pest pressure decays.
-  void advance({required double weatherFactor, double pestRisk = 0.0}) {
+  void advance({
+    required double weatherFactor,
+    double pestRisk = 0.0,
+    double seasonFactor = 1.0,
+  }) {
     final c = _crop;
     if (c == null) {
       // Fallow recovery: small steady gain. The engine still lets
@@ -200,7 +208,8 @@ class Field {
           soilMul *
           preferredBonus *
           fertilityMul *
-          pestPenalty;
+          pestPenalty *
+          seasonFactor;
       // Clamp to [0, 1] before averaging so bonus does not break invariant.
       final clamped = contribution.clamp(0.0, 1.0);
       final n = _turnsGrown.clamp(1, 100);
