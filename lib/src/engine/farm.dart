@@ -1,5 +1,10 @@
 import '../economy/pricing.dart';
 import '../economy/season.dart';
+import '../processing/inventory.dart';
+import '../processing/processing_batch_outcome.dart';
+import '../processing/processing_event.dart';
+import '../processing/processing_queue.dart';
+import '../processing/processing_recipe.dart';
 import '../weather/weather_provider.dart';
 import 'crop.dart';
 import 'crop_family.dart';
@@ -90,6 +95,25 @@ class Farm {
   /// the `plantedOffSeason` event for warnings only.
   final double offSeasonGrowthFactor;
 
+  /// Shared inventory used by the processing pipeline. Hosts that do
+  /// not use processing leave it `null` (default) — every processing
+  /// call then returns `unknownQueue` / `unknownRecipe`. Hosts that
+  /// opt in pass a fresh `Inventory()` or one rehydrated from save.
+  /// Mutated in-place by `startProcessing` and `advanceTurn`.
+  final Inventory? inventory;
+
+  /// Registered processing recipes keyed by `ProcessingRecipe.id`.
+  /// Empty (default) means no recipes available — the host must
+  /// register at least one to call `startProcessing`.
+  final Map<String, ProcessingRecipe> processingRecipes;
+
+  /// Registered processing stations keyed by `ProcessingQueue.id`.
+  /// Empty (default) means no stations. Each station is independent
+  /// and has its own `maxParallel` capacity.
+  final Map<String, ProcessingQueue> processingQueues;
+
+  final List<ProcessingEvent> _processingEvents = [];
+
   Farm({
     required this.fields,
     required this.weather,
@@ -97,7 +121,18 @@ class Farm {
     this.actionsPerTurn,
     this.southernHemisphere = false,
     this.offSeasonGrowthFactor = 0.6,
-  }) : economy = economy ?? const LinearQualityPricing() {
+    this.inventory,
+    List<ProcessingRecipe>? processingRecipes,
+    List<ProcessingQueue>? processingQueues,
+  })  : economy = economy ?? const LinearQualityPricing(),
+        processingRecipes = {
+          for (final r in processingRecipes ?? const <ProcessingRecipe>[])
+            r.id: r,
+        },
+        processingQueues = {
+          for (final q in processingQueues ?? const <ProcessingQueue>[])
+            q.id: q,
+        } {
     for (final f in fields) {
       _lastFertilityBand[f.id] = _bandOf(f.fertility);
       _lastPestBand[f.id] = _pestBandOf(f.pestPressure);
@@ -230,7 +265,134 @@ class Farm {
       _checkFertilityBand(f);
       _checkPestBand(f);
     }
+    _drainProcessing();
     return w.growthFactor;
+  }
+
+  /// Start a processing batch in [queueId] for [recipeId], optionally
+  /// for several batch units of the same recipe at once. Validates
+  /// the queue and recipe exist, the queue has a free slot, and the
+  /// inventory holds enough of every input. On success the inputs
+  /// are deducted atomically and the batch is enqueued.
+  ///
+  /// Emits a `ProcessingEvent` matching the outcome regardless of
+  /// success — hosts can listen to the event stream to log every
+  /// attempt. The return value carries the same outcome synchronously
+  /// for callers that prefer a direct branch.
+  ///
+  /// Returns `unknownQueue` / `unknownRecipe` if `inventory` is `null`
+  /// — processing is opt-in, hosts that did not pass an inventory at
+  /// construction time are not expected to call this method.
+  ProcessingStartResult startProcessing({
+    required String queueId,
+    required String recipeId,
+    int amount = 1,
+  }) {
+    assert(amount >= 1, 'amount must be >= 1');
+    final inv = inventory;
+    if (inv == null) {
+      return const ProcessingStartResult.failed(
+        ProcessingBatchOutcome.unknownQueue,
+        'Inventory is not configured on this Farm; processing is disabled.',
+      );
+    }
+    final queue = processingQueues[queueId];
+    if (queue == null) {
+      return ProcessingStartResult.failed(
+        ProcessingBatchOutcome.unknownQueue,
+        'Unknown processing queue "$queueId".',
+      );
+    }
+    final recipe = processingRecipes[recipeId];
+    if (recipe == null) {
+      return ProcessingStartResult.failed(
+        ProcessingBatchOutcome.unknownRecipe,
+        'Unknown processing recipe "$recipeId".',
+      );
+    }
+    if (!queue.hasFreeSlot) {
+      _processingEvents.add(ProcessingEvent(
+        kind: ProcessingEventKind.batchFailedQueueFull,
+        queueId: queueId,
+        recipeId: recipeId,
+        metadata: {'maxParallel': queue.maxParallel},
+      ));
+      return const ProcessingStartResult.failed(
+        ProcessingBatchOutcome.queueFull,
+        'Queue is at capacity.',
+      );
+    }
+    final scaledInputs = <String, double>{
+      for (final entry in recipe.inputs.entries)
+        entry.key: entry.value * amount,
+    };
+    if (!inv.canConsume(scaledInputs)) {
+      _processingEvents.add(ProcessingEvent(
+        kind: ProcessingEventKind.batchFailedInsufficientStock,
+        queueId: queueId,
+        recipeId: recipeId,
+        metadata: {'needs': scaledInputs},
+      ));
+      return const ProcessingStartResult.failed(
+        ProcessingBatchOutcome.insufficientStock,
+        'Inventory does not cover the recipe inputs.',
+      );
+    }
+    inv.consume(scaledInputs);
+    final batch = ProcessingBatch(
+      recipeId: recipeId,
+      startedAtTurn: _turn,
+      amount: amount,
+    );
+    queue.enqueue(batch);
+    _processingEvents.add(ProcessingEvent(
+      kind: ProcessingEventKind.batchStarted,
+      queueId: queueId,
+      recipeId: recipeId,
+      metadata: {
+        'amount': amount,
+        'finishesAtTurn': batch.finishesAtTurn(recipe),
+      },
+    ));
+    return const ProcessingStartResult.ok();
+  }
+
+  /// Drain every queue, depositing finished outputs into the
+  /// inventory and emitting `batchFinished` events. Called at the end
+  /// of `advanceTurn`. Hosts can also call it manually after
+  /// rehydrating from a save where several turns elapsed offline.
+  void _drainProcessing() {
+    final inv = inventory;
+    if (inv == null) return;
+    for (final queue in processingQueues.values) {
+      final ready = queue.drainReadyAt(_turn, processingRecipes);
+      for (final batch in ready) {
+        final recipe = processingRecipes[batch.recipeId];
+        if (recipe == null) continue;
+        final units = recipe.outputAmount * batch.amount;
+        inv.add(recipe.outputId, units);
+        _processingEvents.add(ProcessingEvent(
+          kind: ProcessingEventKind.batchFinished,
+          queueId: queue.id,
+          recipeId: recipe.id,
+          metadata: {
+            'outputId': recipe.outputId,
+            'units': units,
+            'amount': batch.amount,
+          },
+        ));
+      }
+    }
+  }
+
+  /// Pull every processing event accumulated since the last call.
+  /// Mirrors `drainEvents()` but for the processing-specific stream.
+  /// Returns an immutable copy and clears the internal buffer.
+  List<ProcessingEvent> drainProcessingEvents() {
+    if (_processingEvents.isEmpty) return const [];
+    final copy = List<ProcessingEvent>.unmodifiable(_processingEvents);
+    _processingEvents.clear();
+    return copy;
   }
 
   /// Harvest a single field. See `Field.harvest`. Emits

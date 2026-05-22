@@ -20,3 +20,8 @@ export 'src/weather/mock_weather_provider.dart';
 export 'src/weather/weather_provider.dart';
 export 'src/weather/weekly_weather.dart';
 export 'src/persistence/serialization.dart';
+export 'src/processing/inventory.dart';
+export 'src/processing/processing_batch_outcome.dart';
+export 'src/processing/processing_event.dart';
+export 'src/processing/processing_queue.dart';
+export 'src/processing/processing_recipe.dart';

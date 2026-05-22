@@ -10,6 +10,47 @@ The first stable API will be tagged as `1.0.0`.
 
 ## [Unreleased]
 
+## [0.9.0-beta.1] — 2026-05-22
+
+### Added
+- **Processing pipeline** (`lib/src/processing/`). Two-level value
+  chains: harvested commodities go into a shared `Inventory`, recipes
+  consume inputs and produce outputs after a configurable number of
+  turns. Multi-step chains are expressed as several recipes
+  (e.g. cassava → cassava flour → chipa) — the second recipe simply
+  takes the first's output id as its own input.
+- `Inventory` class. Bag of stocks keyed by stable id, with
+  `add`, `get`, `canConsume`, `consume`, `toJson`, `fromJson`.
+  Negative balances are rejected up front so overdrafts surface as
+  programming errors, never silent.
+- `ProcessingRecipe` data class. Inputs map + output id + amount +
+  duration + base price. Ships with two built-in examples
+  (`flourFromCassava`, `chipaFromFlour`) that demonstrate a two-step
+  chain — hosts are expected to declare their own catalog.
+- `ProcessingQueue` with `maxParallel` capacity and immutable
+  `ProcessingBatch` entries. Pure bookkeeping: `Farm.advanceTurn`
+  drives the tick; the queue itself runs no timer.
+- `ProcessingEvent` stream (`batchStarted`, `batchFinished`,
+  `batchFailedInsufficientStock`, `batchFailedQueueFull`). Drain with
+  `Farm.drainProcessingEvents()` — separate from the field-event
+  stream so hosts can route them independently.
+- `Farm.startProcessing(queueId:, recipeId:, amount:)` validates the
+  queue and recipe, checks inventory, deducts atomically, enqueues
+  the batch. Returns a `ProcessingStartResult` whose
+  `ProcessingBatchOutcome` mirrors the emitted event for callers
+  that prefer direct branching.
+- `Farm.advanceTurn` now drains every queue at the end of each turn,
+  depositing matured outputs into the inventory and emitting
+  `batchFinished` events.
+- 14 new tests in `test/processing_test.dart` covering inventory
+  CRUD, queue capacity, batch maturation, two-step chain end-to-end,
+  and the four failure outcomes. Suite total: 105 tests, all green.
+
+### Compatibility
+- Fully backwards compatible. Hosts that do not pass an inventory at
+  construction time keep the pre-0.9 behaviour: `startProcessing`
+  short-circuits with `unknownQueue` and no drain happens.
+
 ## [0.8.0-beta.1] — 2026-05-22
 
 ### Added
