@@ -4,7 +4,7 @@
 
 Turn-based, weather-driven crop yield, quality-driven economy. Designed to be embedded in any Flutter app that needs a farm-simulation mini-game.
 
-> **Status: `0.9.0-beta.1`** — public API is not yet stable. Expect breaking changes between minor versions until `1.0.0`.
+> **Status: `0.10.0-beta.1`** — public API is not yet stable. Expect breaking changes between minor versions until `1.0.0`.
 
 **[▶ Live demo](https://oksigeniasl.github.io/oksigenia-farmkit/)** (Flutter web · auto-deployed from `main`).
 
@@ -57,7 +57,7 @@ Once published to pub.dev:
 
 ```yaml
 dependencies:
-  oksigenia_farmkit: ^0.9.0-beta.1
+  oksigenia_farmkit: ^0.10.0-beta.1
 ```
 
 Until then, depend on the GitHub repo:
@@ -104,6 +104,7 @@ Tracked work lives in the [project board](https://github.com/orgs/OksigeniaSL/pr
 - ~~Per-turn action budget.~~ Shipped in `0.7.0-beta.1`.
 - ~~Crop season awareness (hemisphere-aware preferred seasons).~~ Shipped in `0.8.0-beta.1`.
 - ~~Processing pipeline (inventory + recipes + multi-step value chains).~~ Shipped in `0.9.0-beta.1`.
+- ~~Animal husbandry (adopt + feed + collect production, closes the loop with processing).~~ Shipped in `0.10.0-beta.1`.
 - Saved-game migration helpers between minor versions.
 - Pub.dev publication once the public API stabilises (~`0.10`–`0.12`).
 

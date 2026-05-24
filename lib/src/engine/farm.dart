@@ -1,3 +1,7 @@
+import '../animals/animal.dart';
+import '../animals/animal_event.dart';
+import '../animals/animal_kind.dart';
+import '../animals/animal_outcome.dart';
 import '../economy/pricing.dart';
 import '../economy/season.dart';
 import '../processing/inventory.dart';
@@ -114,6 +118,25 @@ class Farm {
 
   final List<ProcessingEvent> _processingEvents = [];
 
+  /// Live animals on the farm, keyed by id. Empty (default) means the
+  /// host did not adopt the husbandry subsystem — every animal call
+  /// short-circuits with `unknownAnimal` and `advanceTurn` skips the
+  /// husbandry drain. Mutated in-place by `adoptAnimal`, `feedAnimal`,
+  /// `collectProduction` and `advanceTurn`.
+  final Map<String, Animal> animals;
+
+  /// Registered animal kinds, keyed by `AnimalKind.id`. Built-ins
+  /// (`chicken`, `cow`, `pig`) are auto-registered for convenience;
+  /// hosts can override or add more by passing `animalKinds`.
+  final Map<String, AnimalKind> animalKinds;
+
+  final List<AnimalEvent> _animalEvents = [];
+
+  /// Per-animal tracking so the hungry / starving / production-ready
+  /// events fire exactly once per crossing instead of every turn.
+  final Map<String, _HungerBand> _lastHungerBand = {};
+  final Map<String, bool> _productionReadyAnnounced = {};
+
   Farm({
     required this.fields,
     required this.weather,
@@ -124,6 +147,8 @@ class Farm {
     this.inventory,
     List<ProcessingRecipe>? processingRecipes,
     List<ProcessingQueue>? processingQueues,
+    List<Animal>? initialAnimals,
+    List<AnimalKind>? animalKinds,
   })  : economy = economy ?? const LinearQualityPricing(),
         processingRecipes = {
           for (final r in processingRecipes ?? const <ProcessingRecipe>[])
@@ -132,10 +157,24 @@ class Farm {
         processingQueues = {
           for (final q in processingQueues ?? const <ProcessingQueue>[])
             q.id: q,
+        },
+        animals = {
+          for (final a in initialAnimals ?? const <Animal>[]) a.id: a,
+        },
+        animalKinds = {
+          // Built-ins first so host overrides win on collision.
+          AnimalKind.chicken.id: AnimalKind.chicken,
+          AnimalKind.cow.id: AnimalKind.cow,
+          AnimalKind.pig.id: AnimalKind.pig,
+          for (final k in animalKinds ?? const <AnimalKind>[]) k.id: k,
         } {
     for (final f in fields) {
       _lastFertilityBand[f.id] = _bandOf(f.fertility);
       _lastPestBand[f.id] = _pestBandOf(f.pestPressure);
+    }
+    for (final a in animals.values) {
+      _lastHungerBand[a.id] = _hungerBandOf(a.hunger);
+      _productionReadyAnnounced[a.id] = false;
     }
     _actionsRemaining = actionsPerTurn;
   }
@@ -266,7 +305,211 @@ class Farm {
       _checkPestBand(f);
     }
     _drainProcessing();
+    _advanceAnimals();
     return w.growthFactor;
+  }
+
+  /// Register a new animal with the farm. Hosts mint the id (uuid,
+  /// slug, autoincrement — the kit does not impose a scheme). Emits
+  /// an `adopted` event so UIs can celebrate the new resident.
+  ///
+  /// Throws `StateError` if [id] is already taken — adopting twice is
+  /// always a programming error.
+  void adoptAnimal({required String id, required AnimalKind kind}) {
+    if (animals.containsKey(id)) {
+      throw StateError('Animal with id "$id" already adopted.');
+    }
+    if (!animalKinds.containsKey(kind.id)) {
+      // Auto-register kinds passed inline so hosts don't have to
+      // declare them up-front. Mirrors the lax processing recipe lookup
+      // — convenience over strictness for solo developers.
+      animalKinds[kind.id] = kind;
+    }
+    final animal = Animal(id: id, kind: kind, bornAtTurn: _turn);
+    animals[id] = animal;
+    _lastHungerBand[id] = _HungerBand.healthy;
+    _productionReadyAnnounced[id] = false;
+    _animalEvents.add(AnimalEvent(
+      kind: AnimalEventKind.adopted,
+      animalId: id,
+      metadata: {'kindId': kind.id, 'bornAtTurn': _turn},
+    ));
+  }
+
+  /// Feed an animal one meal (`kind.feedPerMeal * amount` units of
+  /// `kind.feedId` from the inventory). On success, hunger resets to
+  /// zero and an `fed` event fires. On insufficient stock, an
+  /// `feedFailedInsufficientStock` event fires and hunger is
+  /// unaffected — the animal stays where it was.
+  ///
+  /// Returns an [AnimalActionResult] mirroring the outcome so callers
+  /// can branch without subscribing to the event stream.
+  AnimalActionResult feedAnimal(String animalId, {int amount = 1}) {
+    assert(amount >= 1, 'amount must be >= 1');
+    final inv = inventory;
+    if (inv == null) {
+      return const AnimalActionResult.failed(
+        AnimalOutcome.inventoryNotConfigured,
+        'Inventory is not configured on this Farm; animal husbandry is disabled.',
+      );
+    }
+    final animal = animals[animalId];
+    if (animal == null) {
+      return AnimalActionResult.failed(
+        AnimalOutcome.unknownAnimal,
+        'Unknown animal "$animalId".',
+      );
+    }
+    if (!animal.alive) {
+      return const AnimalActionResult.failed(
+        AnimalOutcome.animalDead,
+        'Animal is dead; feeding is a no-op.',
+      );
+    }
+    final cost = animal.kind.feedPerMeal * amount;
+    final needs = <String, double>{animal.kind.feedId: cost};
+    if (!inv.canConsume(needs)) {
+      _animalEvents.add(AnimalEvent(
+        kind: AnimalEventKind.feedFailedInsufficientStock,
+        animalId: animalId,
+        metadata: {'feedId': animal.kind.feedId, 'needs': cost},
+      ));
+      return const AnimalActionResult.failed(
+        AnimalOutcome.insufficientFeed,
+        'Inventory does not cover the feed cost.',
+      );
+    }
+    inv.consume(needs);
+    animal.hunger = 0;
+    _lastHungerBand[animalId] = _HungerBand.healthy;
+    _animalEvents.add(AnimalEvent(
+      kind: AnimalEventKind.fed,
+      animalId: animalId,
+      metadata: {'feedId': animal.kind.feedId, 'feedAmount': cost},
+    ));
+    return const AnimalActionResult.ok();
+  }
+
+  /// Collect the production cycle of an animal. Adds
+  /// `kind.productionAmount` units of `kind.productionId` to the
+  /// inventory and resets the production timer. No-op if the cycle
+  /// has not completed yet — callers can poll `Animal.isProductionReady`
+  /// to know in advance.
+  AnimalActionResult collectProduction(String animalId) {
+    final inv = inventory;
+    if (inv == null) {
+      return const AnimalActionResult.failed(
+        AnimalOutcome.inventoryNotConfigured,
+      );
+    }
+    final animal = animals[animalId];
+    if (animal == null) {
+      return AnimalActionResult.failed(AnimalOutcome.unknownAnimal);
+    }
+    if (!animal.alive) {
+      return const AnimalActionResult.failed(AnimalOutcome.animalDead);
+    }
+    if (!animal.isProductionReady(_turn)) {
+      return const AnimalActionResult.failed(
+        AnimalOutcome.productionNotReady,
+        'Animal has not finished its production cycle yet.',
+      );
+    }
+    inv.add(animal.kind.productionId, animal.kind.productionAmount);
+    animal.lastProductionTurn = _turn;
+    _productionReadyAnnounced[animalId] = false;
+    _animalEvents.add(AnimalEvent(
+      kind: AnimalEventKind.productionCollected,
+      animalId: animalId,
+      metadata: {
+        'outputId': animal.kind.productionId,
+        'units': animal.kind.productionAmount,
+      },
+    ));
+    return const AnimalActionResult.ok();
+  }
+
+  /// Pull every animal event accumulated since the last call. Mirrors
+  /// `drainEvents` and `drainProcessingEvents`.
+  List<AnimalEvent> drainAnimalEvents() {
+    if (_animalEvents.isEmpty) return const [];
+    final copy = List<AnimalEvent>.unmodifiable(_animalEvents);
+    _animalEvents.clear();
+    return copy;
+  }
+
+  /// Per-turn animal tick. Order matters:
+  ///   1. Kill animals that finished the previous turn at full hunger
+  ///      and were not fed before this turn (gives the player a full
+  ///      turn of grace after the `starving` event fires).
+  ///   2. Apply this turn's hunger increment.
+  ///   3. Re-check the hunger band so hungry / starving events fire
+  ///      exactly once per crossing.
+  ///   4. Announce productionReady if the cycle just completed.
+  void _advanceAnimals() {
+    if (animals.isEmpty) return;
+    for (final animal in animals.values) {
+      if (!animal.alive) continue;
+      if (animal.hunger >= 1.0) {
+        animal.alive = false;
+        _animalEvents.add(AnimalEvent(
+          kind: AnimalEventKind.died,
+          animalId: animal.id,
+          metadata: {'cause': 'starvation', 'turn': _turn},
+        ));
+        continue;
+      }
+      final newHunger = (animal.hunger + animal.kind.hungerPerTurn)
+          .clamp(0.0, 1.0);
+      animal.hunger = newHunger;
+      _checkHungerBand(animal);
+      if (animal.isProductionReady(_turn) &&
+          !(_productionReadyAnnounced[animal.id] ?? false)) {
+        _productionReadyAnnounced[animal.id] = true;
+        _animalEvents.add(AnimalEvent(
+          kind: AnimalEventKind.productionReady,
+          animalId: animal.id,
+          metadata: {
+            'outputId': animal.kind.productionId,
+            'units': animal.kind.productionAmount,
+          },
+        ));
+      }
+    }
+  }
+
+  void _checkHungerBand(Animal animal) {
+    final newBand = _hungerBandOf(animal.hunger);
+    final oldBand = _lastHungerBand[animal.id] ?? _HungerBand.healthy;
+    if (newBand == oldBand) return;
+    _lastHungerBand[animal.id] = newBand;
+    switch (newBand) {
+      case _HungerBand.hungry:
+        if (oldBand == _HungerBand.healthy) {
+          _animalEvents.add(AnimalEvent(
+            kind: AnimalEventKind.hungry,
+            animalId: animal.id,
+            metadata: {'hunger': animal.hunger},
+          ));
+        }
+        break;
+      case _HungerBand.starving:
+        _animalEvents.add(AnimalEvent(
+          kind: AnimalEventKind.starving,
+          animalId: animal.id,
+          metadata: {'hunger': animal.hunger},
+        ));
+        break;
+      case _HungerBand.healthy:
+        // No event on the way down — `fed` already covers that.
+        break;
+    }
+  }
+
+  static _HungerBand _hungerBandOf(double hunger) {
+    if (hunger >= 1.0) return _HungerBand.starving;
+    if (hunger >= 0.5) return _HungerBand.hungry;
+    return _HungerBand.healthy;
   }
 
   /// Start a processing batch in [queueId] for [recipeId], optionally
@@ -582,6 +825,7 @@ class Farm {
 
 enum _FertilityBand { healthy, warning, critical }
 enum _PestBand { healthy, outbreak, critical }
+enum _HungerBand { healthy, hungry, starving }
 
 /// Thrown by `Farm.plant` / `Farm.harvest` / `Farm.treat` when the
 /// per-turn action budget has been consumed. Hosts catch this to

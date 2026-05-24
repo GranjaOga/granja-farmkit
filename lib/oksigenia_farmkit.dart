@@ -25,3 +25,7 @@ export 'src/processing/processing_batch_outcome.dart';
 export 'src/processing/processing_event.dart';
 export 'src/processing/processing_queue.dart';
 export 'src/processing/processing_recipe.dart';
+export 'src/animals/animal.dart';
+export 'src/animals/animal_event.dart';
+export 'src/animals/animal_kind.dart';
+export 'src/animals/animal_outcome.dart';

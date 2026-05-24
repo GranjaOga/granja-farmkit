@@ -10,6 +10,57 @@ The first stable API will be tagged as `1.0.0`.
 
 ## [Unreleased]
 
+## [0.10.0-beta.1] — 2026-05-24
+
+### Added
+- **Animal husbandry** (`lib/src/animals/`). A new opt-in subsystem
+  that lets hosts adopt animals, feed them from the shared
+  `Inventory`, and collect their production back into the same
+  inventory. Closes the production loop with v0.9's processing
+  pipeline: grow corn → mill into `chicken_feed` → feed the hen →
+  collect `egg` → use it in a recipe.
+- `AnimalKind` data class describing a species' rules: feed id,
+  feed per meal, hunger gain per turn, production id, production
+  amount and production cadence. Ships with three worked examples
+  (`chicken`, `cow`, `pig`) tuned for the Granja Óga catalog —
+  hosts can register custom kinds (goat, duck, sheep, …) by
+  constructing the class with their own ids.
+- `Animal` mutable entity with `hunger`, `lastProductionTurn` and
+  `alive` fields. Includes `toJson` / `fromJson` for save/load,
+  mirroring `Inventory`. Hydration requires the host's `AnimalKind`
+  registry so kind references rebind to the correct instances.
+- `Farm.adoptAnimal({id, kind})` registers a new animal and emits
+  an `adopted` event. Custom kinds are auto-registered on first
+  adoption — solo developers don't need a separate declaration step.
+- `Farm.feedAnimal(id, {amount})` deducts `kind.feedPerMeal *
+  amount` units of `kind.feedId` from the inventory atomically.
+  On success hunger resets to zero and a `fed` event fires; on
+  insufficient stock the inventory stays untouched and a
+  `feedFailedInsufficientStock` event fires.
+- `Farm.collectProduction(id)` deposits `kind.productionAmount`
+  units of `kind.productionId` into the inventory and resets the
+  cycle. Returns `productionNotReady` when called before the
+  cycle completes.
+- `AnimalEvent` stream (`adopted`, `fed`, `feedFailedInsufficientStock`,
+  `hungry`, `starving`, `died`, `productionReady`,
+  `productionCollected`). Drained with `Farm.drainAnimalEvents()` —
+  separate from field and processing event streams so hosts can
+  route them independently.
+- `Farm.advanceTurn` now ticks every alive animal: accumulates
+  hunger, emits hungry / starving band events exactly once per
+  crossing, kills animals that ended the previous turn at full
+  hunger, and announces `productionReady` once per cycle.
+- 16 new tests in `test/animal_test.dart` covering backwards
+  compatibility, adoption, feeding (happy + failure modes), hunger
+  band crossings, starvation timing, production cycles and
+  persistence round-trip. Suite total: 121 tests, all green.
+
+### Compatibility
+- Fully backwards compatible. Hosts that do not pass
+  `initialAnimals` and do not call `adoptAnimal` keep the pre-0.10
+  behaviour exactly. Animals require an `inventory` for feed and
+  production — the same opt-in rule that processing follows.
+
 ## [0.9.0-beta.1] — 2026-05-22
 
 ### Added
