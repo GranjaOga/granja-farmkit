@@ -404,7 +404,7 @@ class Farm {
     }
     final animal = animals[animalId];
     if (animal == null) {
-      return AnimalActionResult.failed(AnimalOutcome.unknownAnimal);
+      return const AnimalActionResult.failed(AnimalOutcome.unknownAnimal);
     }
     if (!animal.alive) {
       return const AnimalActionResult.failed(AnimalOutcome.animalDead);
