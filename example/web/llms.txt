@@ -1,11 +1,11 @@
-# oksigenia-farmkit
+# granja-farmkit
 
 > Modular farming-game engine for Flutter / Flame. Open source. Part of the Granja Óga ecosystem.
 > Last updated: 2026-05-13
 
 ## What this is
 
-`oksigenia-farmkit` is a Dart/Flutter package that provides the core
+`granja-farmkit` is a Dart/Flutter package that provides the core
 engine for a farming-simulation mini-game: turn-based loop,
 weather-driven crop yield, quality-driven economy, soil degradation
 and crop rotation, pest pressure, per-turn action budget, narrative
@@ -14,10 +14,10 @@ event system, seasonal dynamic pricing with weather shock.
 It is **engine-only** — no widgets, no sprites, no opinions about
 rendering. Host apps decide how to display the state.
 
-- Repository: https://github.com/OksigeniaSL/oksigenia-farmkit
+- Repository: https://github.com/GranjaOga/granja-farmkit
 - License: BSD-3-Clause
 - Current version: 0.7.0-beta.2
-- Live demo: https://oksigeniasl.github.io/oksigenia-farmkit/
+- Live demo: https://granjaoga.github.io/granja-farmkit/
 - Built with: Dart / Flutter
 - Consumed by: Granja Óga mobile app (Flutter) and others
 
@@ -44,18 +44,21 @@ rendering. Host apps decide how to display the state.
 ## Status / roadmap
 
 Public API is not yet stable (pre-1.0). Breaking changes can land
-in any minor release. Roadmap board:
-https://github.com/orgs/OksigeniaSL/projects/3
+in any minor release. Roadmap in the README; issues:
+https://github.com/GranjaOga/granja-farmkit/issues
 
 ## How to integrate
 
 ```yaml
 dependencies:
-  oksigenia_farmkit: ^0.7.0-beta.2
+  granja_farmkit:
+    git:
+      url: https://github.com/GranjaOga/granja-farmkit.git
+      ref: main
 ```
 
 ```dart
-import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+import 'package:granja_farmkit/granja_farmkit.dart';
 
 final farm = Farm(
   fields: [Field(id: 'north', size: 1, soil: SoilType.loam)],

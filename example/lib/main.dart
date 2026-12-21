@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+import 'package:granja_farmkit/granja_farmkit.dart';
 
-/// Live demo for `oksigenia-farmkit`.
+/// Live demo for `granja-farmkit`.
 ///
 /// The kit itself is engine-only — it ships zero rendering, zero
 /// audio, zero assets. This demo's job is to prove that everything
@@ -22,7 +22,7 @@ class _ExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'oksigenia-farmkit demo',
+      title: 'granja-farmkit demo',
       theme: ThemeData(
         useMaterial3: true,
         colorSchemeSeed: const Color(0xFF2F5243),
@@ -139,7 +139,7 @@ class _DemoScreenState extends State<_DemoScreen> {
     final actionsTotal = farm.actionsPerTurn ?? 0;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('oksigenia-farmkit · live demo'),
+        title: const Text('granja-farmkit · live demo'),
         backgroundColor: const Color(0xFF2F5243),
         foregroundColor: Colors.white,
         actions: [
@@ -231,7 +231,7 @@ class _HeroCard extends StatelessWidget {
                 const Icon(Icons.agriculture, color: Color(0xFFE4E2DA), size: 28),
                 const SizedBox(width: 10),
                 const Text(
-                  'oksigenia-farmkit',
+                  'granja-farmkit',
                   style: TextStyle(
                     color: Color(0xFFE4E2DA),
                     fontSize: 22,
@@ -688,7 +688,7 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        '© Oksigenia SL · MIT · github.com/OksigeniaSL/oksigenia-farmkit',
+        '© Granja Óga · MIT · github.com/GranjaOga/granja-farmkit',
         style: TextStyle(fontSize: 11, color: Colors.black.withValues(alpha: 0.45)),
       ),
     );

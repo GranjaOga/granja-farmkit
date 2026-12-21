@@ -24,7 +24,7 @@ Minimal code that triggers the issue.
 
 **Environment**
 
-- `oksigenia_farmkit` version:
+- `granja_farmkit` version:
 - Flutter / Dart versions (`flutter --version`):
 - Platform (Android / iOS / web / desktop):
 

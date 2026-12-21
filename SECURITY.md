@@ -13,7 +13,7 @@ Only the latest minor release receives security fixes. Older `0.x` lines are aba
 
 **Do not open a public GitHub issue for security problems.**
 
-Send a private report via [GitHub Security Advisories](https://github.com/OksigeniaSL/oksigenia-farmkit/security/advisories/new). Include:
+Send a private report via [GitHub Security Advisories](https://github.com/GranjaOga/granja-farmkit/security/advisories/new). Include:
 
 - A description of the issue and a minimal reproduction.
 - The version where you observed it.

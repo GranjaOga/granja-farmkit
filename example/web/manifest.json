@@ -1,11 +1,11 @@
 {
-    "name": "oksigenia-farmkit demo",
+    "name": "granja-farmkit demo",
     "short_name": "farmkit demo",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#2F5243",
     "theme_color": "#2F5243",
-    "description": "Live demo of the oksigenia-farmkit farming-game engine.",
+    "description": "Live demo of the granja-farmkit farming-game engine.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

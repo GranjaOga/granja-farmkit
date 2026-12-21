@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+import 'package:granja_farmkit/granja_farmkit.dart';
 
 void main() {
   group('ClimatePreset.sample', () {

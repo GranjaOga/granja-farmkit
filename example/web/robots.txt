@@ -1,4 +1,4 @@
-# robots.txt — oksigeniasl.github.io/oksigenia-farmkit
+# robots.txt — granjaoga.github.io/granja-farmkit
 # Open source kit demo. Allow all crawlers.
 
 User-agent: *

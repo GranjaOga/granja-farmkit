@@ -1,4 +1,4 @@
-# oksigenia-farmkit · example
+# granja-farmkit · example
 
 Minimal demo app driving the kit through a plain Flutter Material UI: two fields, plant / advance / harvest, current weather, per-field state including fertility and family rotation.
 
@@ -17,7 +17,7 @@ flutter run -d chrome   # or any device
 ## Build the web bundle by hand
 
 ```bash
-flutter build web --release --base-href '/oksigenia-farmkit/'
+flutter build web --release --base-href '/granja-farmkit/'
 ```
 
 The CI workflow at `.github/workflows/pages.yml` performs the same build on every push to `main` and deploys to GitHub Pages.

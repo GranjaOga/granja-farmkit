@@ -1,4 +1,4 @@
-# Contributing to oksigenia-farmkit
+# Contributing to granja-farmkit
 
 Thanks for considering a contribution. This document covers what is and is not in scope, the local development workflow, and the quality bar for pull requests.
 
@@ -22,8 +22,8 @@ If unsure, open an issue first to discuss.
 ## Local setup
 
 ```sh
-git clone https://github.com/OksigeniaSL/oksigenia-farmkit.git
-cd oksigenia-farmkit
+git clone https://github.com/GranjaOga/granja-farmkit.git
+cd granja-farmkit
 flutter pub get
 flutter analyze
 flutter test

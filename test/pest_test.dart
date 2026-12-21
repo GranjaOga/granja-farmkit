@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+import 'package:granja_farmkit/granja_farmkit.dart';
 
 /// Crop sintético altamente susceptible para que la presión suba
 /// rápido en los tests sin pelear con el ruido del mock. `turnsToMature`

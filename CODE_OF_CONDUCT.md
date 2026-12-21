@@ -34,7 +34,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported via [GitHub Security Advisories](https://github.com/OksigeniaSL/oksigenia-farmkit/security/advisories/new) (the same channel used for security reports — both are read by the same maintainers).
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported via [GitHub Security Advisories](https://github.com/GranjaOga/granja-farmkit/security/advisories/new) (the same channel used for security reports — both are read by the same maintainers).
 
 All complaints will be reviewed and investigated promptly and fairly.
 

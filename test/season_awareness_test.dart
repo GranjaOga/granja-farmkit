@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+import 'package:granja_farmkit/granja_farmkit.dart';
 
 // A crop classified as a summer-only nightshade, so the season
 // machinery has something to act on. Mirrors what a tomato-only-in-

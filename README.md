@@ -1,4 +1,4 @@
-# oksigenia-farmkit 🌾
+# granja-farmkit 🌾
 
 **Modular farming-game engine for Flutter / Flame.**
 
@@ -6,7 +6,7 @@ Turn-based, weather-driven crop yield, quality-driven economy. Designed to be em
 
 > **Status: `0.10.0-beta.1`** — public API is not yet stable. Expect breaking changes between minor versions until `1.0.0`.
 
-**[▶ Live demo](https://oksigeniasl.github.io/oksigenia-farmkit/)** (Flutter web · auto-deployed from `main`).
+**[▶ Live demo](https://granjaoga.github.io/granja-farmkit/)** (Flutter web · auto-deployed from `main`).
 
 ---
 
@@ -25,7 +25,7 @@ The kit is **engine-only**. It exposes a pure-Dart API; rendering and assets are
 ## At a glance
 
 ```dart
-import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+import 'package:granja_farmkit/granja_farmkit.dart';
 
 final farm = Farm(
   fields: [
@@ -57,16 +57,16 @@ Once published to pub.dev:
 
 ```yaml
 dependencies:
-  oksigenia_farmkit: ^0.10.0-beta.1
+  granja_farmkit: ^0.10.0-beta.1
 ```
 
 Until then, depend on the GitHub repo:
 
 ```yaml
 dependencies:
-  oksigenia_farmkit:
+  granja_farmkit:
     git:
-      url: https://github.com/OksigeniaSL/oksigenia-farmkit.git
+      url: https://github.com/GranjaOga/granja-farmkit.git
       ref: main
 ```
 
@@ -79,7 +79,7 @@ Flutter `>=3.10.0`, Dart `>=3.0.0`. No platform-specific code in the core; runs 
 The kit is split into four subsystems behind a single facade (`Farm`). Each subsystem can be replaced or wrapped without forking:
 
 ```
-oksigenia_farmkit
+granja_farmkit
 ├── engine/        Turn loop, fields, crops, growth state machine.
 ├── economy/       Pricing model, market dynamics, quality multipliers.
 ├── weather/       WeatherProvider interface + MockWeatherProvider.
@@ -94,7 +94,7 @@ The reason for this split: **integration teams replace what they need.** A real-
 
 This is a **beta**. The data model and public API will move until `1.0.0`. See [CHANGELOG.md](CHANGELOG.md) for breaking changes.
 
-Tracked work lives in the [project board](https://github.com/orgs/OksigeniaSL/projects). Highlights for `0.x`:
+Highlights for `0.x`; ideas and bugs go to [issues](https://github.com/GranjaOga/granja-farmkit/issues):
 
 - ~~Soil degradation & rotation rewards.~~ Shipped in `0.2.0-beta.1`.
 - ~~Multi-region weather (climates).~~ Shipped in `0.3.0-beta.1`.
@@ -107,6 +107,10 @@ Tracked work lives in the [project board](https://github.com/orgs/OksigeniaSL/pr
 - ~~Animal husbandry (adopt + feed + collect production, closes the loop with processing).~~ Shipped in `0.10.0-beta.1`.
 - Saved-game migration helpers between minor versions.
 - Pub.dev publication once the public API stabilises (~`0.10`–`0.12`).
+- A Flame integration example with sprites.
+- Documentation on extending the crop library.
+- Localization helpers for crop display names.
+- A performance benchmark suite.
 
 ---
 
@@ -122,24 +126,13 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 MIT. See [LICENSE](LICENSE).
 
-Copyright © 2026 Oksigenia SL.
-
----
-
-## Sponsor / Donaciones
-
-This project is developed in the open and offered under MIT. If it saves you time or you want to support continued development, you can chip in:
-
-- **Liberapay** (recurring, no fees): https://liberapay.com/Oksigenia
-- **PayPal** (one-off): https://www.paypal.com/donate/?business=paypal@oksigenia.cc&currency_code=EUR
-
-A "Sponsor" button is also enabled at the top of this repository (powered by [`.github/FUNDING.yml`](.github/FUNDING.yml)).
+Copyright © 2026 Granja Óga.
 
 ---
 
 ## En castellano
 
-`oksigenia-farmkit` es un motor de juego de granja para Flutter / Flame. Turnos semanales, rendimiento de cultivos según clima real o simulado, economía sensible a la calidad. Embebible en cualquier app Flutter como minijuego.
+`granja-farmkit` es un motor de juego de granja para Flutter / Flame. Turnos semanales, rendimiento de cultivos según clima real o simulado, economía sensible a la calidad. Embebible en cualquier app Flutter como minijuego.
 
 **Estado: beta**. La API pública puede cambiar hasta la versión `1.0.0`.
 

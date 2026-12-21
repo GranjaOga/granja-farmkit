@@ -7,9 +7,9 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-  <title>oksigenia-farmkit · Modular farming-game engine for Flutter / Flame</title>
-  <meta name="description" content="oksigenia-farmkit: a modular farming-game engine for Flutter / Flame. Turn-based loop, weather-driven crop yield, quality-driven economy, soil rotation, pest pressure, action budget. Embeddable in any Flutter app as a mini-game. Open source, BSD." />
-  <meta name="keywords" content="flutter, flame, dart, game engine, farming game, agriculture simulation, open source, oksigenia, granja oga" />
+  <title>granja-farmkit · Modular farming-game engine for Flutter / Flame</title>
+  <meta name="description" content="granja-farmkit: a modular farming-game engine for Flutter / Flame. Turn-based loop, weather-driven crop yield, quality-driven economy, soil rotation, pest pressure, action budget. Embeddable in any Flutter app as a mini-game. Open source, BSD." />
+  <meta name="keywords" content="flutter, flame, dart, game engine, farming game, agriculture simulation, open source, granja oga" />
   <meta name="theme-color" content="#2f5243" />
 
   <meta name="mobile-web-app-capable" content="yes">
@@ -20,18 +20,18 @@
 
   <link rel="icon" type="image/png" href="favicon.png"/>
   <link rel="manifest" href="manifest.json">
-  <link rel="canonical" href="https://oksigeniasl.github.io/oksigenia-farmkit/" />
+  <link rel="canonical" href="https://granjaoga.github.io/granja-farmkit/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="oksigenia-farmkit" />
-  <meta property="og:url" content="https://oksigeniasl.github.io/oksigenia-farmkit/" />
-  <meta property="og:title" content="oksigenia-farmkit · Modular farming-game engine for Flutter / Flame" />
+  <meta property="og:site_name" content="granja-farmkit" />
+  <meta property="og:url" content="https://granjaoga.github.io/granja-farmkit/" />
+  <meta property="og:title" content="granja-farmkit · Modular farming-game engine for Flutter / Flame" />
   <meta property="og:description" content="Turn-based, weather-driven crop yield. Embeddable as a mini-game in any Flutter app. Open source." />
 
   <!-- Twitter card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="oksigenia-farmkit · Modular farming-game engine" />
+  <meta name="twitter:title" content="granja-farmkit · Modular farming-game engine" />
   <meta name="twitter:description" content="Turn-based, weather-driven crop yield. Embeddable in any Flutter app. Open source." />
 
   <!-- Structured data: SoftwareSourceCode + WebApplication + Organization.
@@ -43,39 +43,37 @@
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://granjaoga.com/#org",
+        "@id": "https://granjaoga.com/#organization",
         "name": "Granja Óga",
         "alternateName": "Granja Oga",
         "url": "https://granjaoga.com/",
-        "description": "Iniciativa familiar paraguaya con base en Cordillera (Capiivary).",
+        "description": "Iniciativa familiar paraguaya de San José Obrero (Cordillera).",
         "areaServed": [
-          { "@type": "Country", "name": "Paraguay" },
-          { "@type": "Place", "name": "LATAM (diáspora paraguaya)" }
+          { "@type": "Country", "name": "Paraguay" }
         ],
         "sameAs": [
-          "https://github.com/Oksigenia/granjaoga",
-          "https://github.com/OksigeniaSL/oksigenia-farmkit",
+          "https://github.com/GranjaOga/granja-farmkit",
           "https://t.me/OgaGranja",
           "https://www.youtube.com/@GranjaOga"
         ]
       },
       {
         "@type": "SoftwareSourceCode",
-        "@id": "https://github.com/OksigeniaSL/oksigenia-farmkit#code",
-        "name": "oksigenia-farmkit",
+        "@id": "https://github.com/GranjaOga/granja-farmkit#code",
+        "name": "granja-farmkit",
         "description": "Modular farming-game engine for Flutter / Flame. Turn-based loop, weather-driven crop yield, quality-driven economy, soil rotation, pest pressure, per-turn action budget.",
-        "codeRepository": "https://github.com/OksigeniaSL/oksigenia-farmkit",
+        "codeRepository": "https://github.com/GranjaOga/granja-farmkit",
         "programmingLanguage": "Dart",
         "runtimePlatform": "Flutter",
         "license": "https://opensource.org/licenses/BSD-3-Clause",
         "version": "0.7.0-beta.2",
-        "author": { "@id": "https://granjaoga.com/#org" }
+        "author": { "@id": "https://granjaoga.com/#organization" }
       },
       {
         "@type": "WebApplication",
-        "@id": "https://oksigeniasl.github.io/oksigenia-farmkit/#demo",
-        "name": "oksigenia-farmkit live demo",
-        "url": "https://oksigeniasl.github.io/oksigenia-farmkit/",
+        "@id": "https://granjaoga.github.io/granja-farmkit/#demo",
+        "name": "granja-farmkit live demo",
+        "url": "https://granjaoga.github.io/granja-farmkit/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web (modern browser, JS, WebAssembly recommended)",
         "browserRequirements": "Requires a modern browser with JavaScript and WebAssembly enabled.",
@@ -84,7 +82,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "publisher": { "@id": "https://granjaoga.com/#org" }
+        "publisher": { "@id": "https://granjaoga.com/#organization" }
       }
     ]
   }
@@ -97,10 +95,10 @@
        app boots — we just leave it for indexing. -->
   <noscript>
     <article style="max-width:720px;margin:2em auto;padding:1em;font-family:system-ui,sans-serif;line-height:1.5;color:#333">
-      <h1>oksigenia-farmkit</h1>
+      <h1>granja-farmkit</h1>
       <p><strong>Modular farming-game engine for Flutter / Flame.</strong></p>
       <p>Turn-based loop, weather-driven crop yield, quality-driven economy. Designed to be embedded in any Flutter app that needs a farm-simulation mini-game.</p>
-      <p>This live demo requires JavaScript. <a href="https://github.com/OksigeniaSL/oksigenia-farmkit">Source code on GitHub</a>.</p>
+      <p>This live demo requires JavaScript. <a href="https://github.com/GranjaOga/granja-farmkit">Source code on GitHub</a>.</p>
     </article>
   </noscript>
   <script src="flutter_bootstrap.js" async></script>

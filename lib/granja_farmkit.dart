@@ -1,6 +1,6 @@
 /// Public entrypoint of the kit. Host apps import only this file:
 ///
-///     import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+///     import 'package:granja_farmkit/granja_farmkit.dart';
 ///
 /// Anything under `lib/src/` is private and can change without notice.
 library;

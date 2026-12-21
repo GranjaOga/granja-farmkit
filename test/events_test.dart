@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oksigenia_farmkit/oksigenia_farmkit.dart';
+import 'package:granja_farmkit/granja_farmkit.dart';
 
 /// Same helper used by `rotation_test.dart`: grows a single crop to
 /// maturity under perfect weather so the test focuses on event

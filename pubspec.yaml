@@ -1,12 +1,12 @@
-name: oksigenia_farmkit
+name: granja_farmkit
 description: >-
   Modular farming-game engine for Flutter / Flame. Turn-based loop,
   weather-driven crop yield, quality-driven economy. Embeddable in any
   Flutter app as a mini-game. Beta.
 version: 0.10.0-beta.1
-homepage: https://github.com/OksigeniaSL/oksigenia-farmkit
-repository: https://github.com/OksigeniaSL/oksigenia-farmkit
-issue_tracker: https://github.com/OksigeniaSL/oksigenia-farmkit/issues
+homepage: https://github.com/GranjaOga/granja-farmkit
+repository: https://github.com/GranjaOga/granja-farmkit
+issue_tracker: https://github.com/GranjaOga/granja-farmkit/issues
 
 environment:
   sdk: ">=3.0.0 <4.0.0"

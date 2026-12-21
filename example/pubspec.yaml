@@ -1,5 +1,5 @@
-name: oksigenia_farmkit_example
-description: Minimal demo of oksigenia-farmkit using Material widgets.
+name: granja_farmkit_example
+description: Minimal demo of granja-farmkit using Material widgets.
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  oksigenia_farmkit:
+  granja_farmkit:
     path: ../
 
 dev_dependencies:

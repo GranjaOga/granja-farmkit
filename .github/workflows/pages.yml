@@ -37,7 +37,7 @@ jobs:
 
       - name: Build web
         working-directory: ./example
-        run: flutter build web --release --base-href '/oksigenia-farmkit/'
+        run: flutter build web --release --base-href '/granja-farmkit/'
 
       - uses: actions/configure-pages@v5
 
